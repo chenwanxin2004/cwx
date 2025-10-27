@@ -1,0 +1,30 @@
+# ======================
+# 步骤 0：检查 Python 3.12 及开发文件（适配源码编译版）
+# ======================
+echo "[INFO] 检查 Python 3.12 及开发头文件..."
+
+if ! command -v "$PYTHON_EXEC" &> /dev/null; then
+    echo "[ERROR] $PYTHON_EXEC 未找到，请确保已安装 Python 3.12 并加入 PATH。"
+    exit 1
+fi
+
+# 获取 include 和 lib 路径
+INCLUDE_DIR=$("$PYTHON_EXEC" -c "import sysconfig; print(sysconfig.get_path('include'))" 2>/dev/null)
+LIB_DIR=$("$PYTHON_EXEC" -c "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))" 2>/dev/null)
+LIB_NAME=$("$PYTHON_EXEC" -c "import sysconfig; print(sysconfig.get_config_var('LDLIBRARY'))" 2>/dev/null)
+
+if [ ! -f "$INCLUDE_DIR/Python.h" ]; then
+    echo "[ERROR] Python.h 未找到！路径: $INCLUDE_DIR"
+    echo "请确认编译 Python 3.12 时使用了 --enable-shared，并执行了 make install"
+    exit 1
+fi
+
+if [ ! -f "$LIB_DIR/$LIB_NAME" ]; then
+    echo "[ERROR] libpython 共享库未找到！路径: $LIB_DIR/$LIB_NAME"
+    echo "请确认 configure 时添加了 --enable-shared"
+    exit 1
+fi
+
+echo "[INFO] Python 3.12 开发环境已就绪："
+echo "  Include: $INCLUDE_DIR"
+echo "  Library: $LIB_DIR/$LIB_NAME"
